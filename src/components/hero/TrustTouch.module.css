@@ -1,0 +1,165 @@
+/* First touch: a minimal ring pinned to the sculptural fingertip (desktop 3D only). */
+.root {
+  --ring: 76px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: none;
+  translate: var(--tip-x, -999px) var(--tip-y, -999px);
+  opacity: var(--trust-fade, 1);
+  transition: opacity 0.5s var(--ease-out);
+}
+:global(html[data-experience='desktop-3d'][data-scene='ready']) .root {
+  display: block;
+}
+.root[data-tip='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+}
+.root[data-tip='hidden'] * {
+  pointer-events: none;
+}
+
+/* the hit area is the ring itself, centred on the fingertip */
+.target {
+  position: absolute;
+  left: calc(var(--ring) / -2);
+  top: calc(var(--ring) / -2);
+  width: var(--ring);
+  height: var(--ring);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  pointer-events: auto;
+}
+.target:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  overflow: visible;
+}
+.ring circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.track {
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1.25;
+}
+/* idle invitation: a short arc travelling round the ring */
+.hint {
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transform-origin: 36px 36px;
+  animation: orbit 2.6s var(--ease-in-out) infinite;
+  transition: opacity 0.3s var(--ease-out);
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.progress {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.25s var(--ease-out);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 0 1px rgb(12 12 13 / 0.12);
+  transition: scale 0.5s var(--ease-expo);
+}
+.target:hover .dot {
+  scale: 1.6;
+}
+
+/* holding: the hint gives way to real progress, the centre fills */
+:global([data-trust='holding']) .target {
+  cursor: grabbing;
+}
+:global([data-trust='holding']) .hint,
+:global([data-trust='completing']) .hint,
+:global([data-trust='completed']) .hint {
+  opacity: 0;
+}
+:global([data-trust='holding']) .progress,
+:global([data-trust='completing']) .progress,
+.root[data-easing] .progress {
+  opacity: 1;
+}
+:global([data-trust='holding']) .dot {
+  scale: calc(1.8 + var(--hold, 0) * 2.6);
+}
+
+.label,
+.prompt {
+  position: absolute;
+  right: calc(var(--ring) / 2 + 14px);
+  pointer-events: none;
+}
+/* both sit in the open sky above-left of the fingertip, clear of the stone */
+.label {
+  bottom: calc(var(--ring) / 2 + 6px);
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  white-space: nowrap;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.duration {
+  color: var(--ink-soft);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+.prompt {
+  bottom: calc(var(--ring) / 2 + 52px);
+  width: max-content;
+  max-width: 20ch;
+  font-size: var(--fs-small);
+  line-height: 1.35;
+  text-align: right;
+  color: var(--ink);
+}
+
+/* completed: the control bows out (the message takes over) */
+:global([data-trust='completing']) .root,
+:global([data-trust='completed']) .root {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s var(--ease-out) 0.2s;
+}
+:global([data-trust='completing']) .root *,
+:global([data-trust='completed']) .root * {
+  pointer-events: none;
+}
+:global([data-trust='completing']) .dot {
+  scale: 5;
+  opacity: 0;
+  transition: scale 0.9s var(--ease-expo), opacity 0.9s var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint {
+    animation: none;
+  }
+}

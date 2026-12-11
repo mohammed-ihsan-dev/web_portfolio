@@ -63,6 +63,9 @@ test.describe('desktop experience', () => {
     await page.goto('/work');
     await waitForPreloader(page).catch(() => {});
     await wheelTo(page, 420);
+    // The PRESS'D link is now a later row; bring it into view first so the
+    // recorded scroll position matches the one the click leaves behind.
+    await page.locator('a[href="/work/press-d-cafe"]').first().scrollIntoViewIfNeeded();
     const before = await settleScroll(page);
 
     // Mark the document: a full reload would lose this flag.

@@ -44,6 +44,21 @@ export const bus = {
     /** 0 → 1 entrance after the preloader (sky fade-in, character settle). */
     entrance: 0,
   },
+  /**
+   * Hero "first touch": press and hold the sculptural fingertip for 3 s.
+   * Single source of truth: the overlay (DOM) writes `state`/`hold`/`done`,
+   * the 3D scene writes the fingertip position into the overlay, the director
+   * reads `done` for the character. Scroll never writes here.
+   */
+  trust: {
+    state: 'idle' as 'idle' | 'holding' | 'completing' | 'completed',
+    /** 0 → 1 real elapsed hold (3 s). */
+    hold: 0,
+    /** 0 → 1 the character's response after a completed hold (stays 1). */
+    done: 0,
+    /** Overlay element the scene positions on the fingertip (null when absent). */
+    el: null as HTMLElement | null,
+  },
   finale: {
     present: false,
     visible: false,

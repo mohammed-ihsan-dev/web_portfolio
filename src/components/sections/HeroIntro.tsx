@@ -5,6 +5,7 @@ import { CharacterStation } from '@/components/ui/CharacterStation';
 import { Annotation } from '@/components/ui/Annotation';
 import { TransitionLink } from '@/components/transitions/TransitionLink';
 import { ArrowIcon } from '@/components/ui/ArrowIcon';
+import { TrustTouch } from '@/components/hero/TrustTouch';
 import styles from './HeroIntro.module.css';
 
 /**
@@ -84,6 +85,24 @@ export function HeroIntro() {
             ))}
           </h1>
 
+          {/* First touch (desktop 3D): the message replaces the headline once the hold completes.
+              Scroll moves the wrappers (data-hl-exit / data-hero-fade); CSS reveals the inner text. */}
+          <div className={styles.trust} aria-hidden="true">
+            <p className={styles.trustLines}>
+              {hero.trust.lines.map((line) => (
+                <span key={line} className={styles.hlMask}>
+                  <span className={styles.hlExit} data-hl-exit>
+                    <span className={styles.trustLine}>{line}</span>
+                  </span>
+                </span>
+              ))}
+            </p>
+            <p className={`small ${styles.trustSub}`} data-hero-fade>
+              <span>{hero.trust.sub}</span>
+            </p>
+          </div>
+          <TrustTouch />
+
           <div className={styles.annotation} data-hero-fade>
             <Annotation lines={hero.annotation} direction="right" />
           </div>
@@ -99,7 +118,10 @@ export function HeroIntro() {
           </p>
 
           <div className={styles.cue} data-hero-cue aria-hidden="true">
-            <span className="mono">{hero.scrollCue}</span>
+            <span className={`mono ${styles.cueLabel}`}>
+              <span className={styles.cueDefault}>{hero.scrollCue}</span>
+              <span className={styles.cueTrust}>{hero.trust.cue}</span>
+            </span>
             <span className={styles.cueLine}>
               <i />
             </span>

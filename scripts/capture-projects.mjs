@@ -1,19 +1,16 @@
 #!/usr/bin/env node
 /**
- * Screenshots of the live project websites (owner-authorised client work).
+ * Reference screenshots of the live project websites (owner-authorised client work).
  *
  *   npm run assets:projects                 all projects
  *   npm run assets:projects -- --only zinda-learn
  *
- * Raw captures go to assets-src/projects/<slug>/ (kept as sources); optimised
- * WebP at the exact sizes the site uses go to public/images/projects/<slug>/:
- *   cover.webp  landscape layouts: the desktop homepage; portrait layouts: the phone homepage
- *   shot-1.webp desktop, one screen further down the page (16:10)
- *   shot-2.webp the site on a phone (4:5; one screen down when the cover already shows the top)
+ * Writes raw captures only, to assets-src/projects/<slug>/ (desktop + phone),
+ * e.g. to check the preview images against the live sites. The images the site
+ * shows come from scripts/prepare-project-previews.mjs.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import sharp from 'sharp';
 import { chromium, devices } from 'playwright';
 
 const ROOT = process.cwd();
@@ -56,9 +53,7 @@ const browser = await chromium.launch();
 for (const p of PROJECTS) {
   if (only && only !== p.slug) continue;
   const src = path.join(ROOT, 'assets-src/projects', p.slug);
-  const out = path.join(ROOT, 'public/images/projects', p.slug);
   fs.mkdirSync(src, { recursive: true });
-  fs.mkdirSync(out, { recursive: true });
 
   // desktop: viewport sized to the cover's aspect at 1440 px wide, DPR 2
   const [cw, ch] = p.cover;
@@ -86,14 +81,6 @@ for (const p of PROJECTS) {
   await mp.screenshot({ path: path.join(src, 'mobile-section.png') });
   await phone.close();
 
-  const webp = (img, w, h, file) =>
-    sharp(img).resize(w, h, { fit: 'cover', position: 'top' }).webp({ quality: 80, effort: 6 }).toFile(path.join(out, file));
-  // Portrait covers read best as the phone layout; landscape ones as the desktop homepage.
-  const portrait = ch > cw;
-  await webp(path.join(src, portrait ? 'mobile-top.png' : 'desktop-top.png'), cw, ch, 'cover.webp');
-  await webp(path.join(src, 'desktop-section.png'), 1600, 1000, 'shot-1.webp');
-  await webp(path.join(src, portrait ? 'mobile-section.png' : 'mobile-top.png'), 1200, 1500, 'shot-2.webp');
-  const kb = (f) => Math.round(fs.statSync(path.join(out, f)).size / 1024);
-  console.log(`✓ ${p.slug}: cover ${kb('cover.webp')} KB, shot-1 ${kb('shot-1.webp')} KB, shot-2 ${kb('shot-2.webp')} KB`);
+  console.log(`✓ ${p.slug}: raw captures in ${path.relative(ROOT, src)}`);
 }
 await browser.close();

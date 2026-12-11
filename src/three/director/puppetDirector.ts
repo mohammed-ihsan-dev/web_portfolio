@@ -177,19 +177,23 @@ export function solveHeroPuppet(p: number, time: number, handOffset: THREE.Vecto
   offA.set(0, 0, 0);
 
   // living motion of each render, as pure functions of scroll + clock
-  const stop = smoothstep(range(p, T.settle[0], T.settle[0] + 0.03));
-  const lift = smoothstep(range(p, T.settle[0], T.toClosing[1]));
+  // Scroll drives "stops typing, looks up"; so does a completed first touch (bus.trust.done).
+  // Whichever is further along wins, so neither can pull him back to typing.
+  const touch = bus.trust.done;
+  const stop = Math.max(smoothstep(range(p, T.settle[0], T.settle[0] + 0.03)), smoothstep(range(touch, 0, 0.45)));
+  const lift = Math.max(smoothstep(range(p, T.settle[0], T.toClosing[1])), smoothstep(range(touch, 0.15, 1)));
+  const look = smoothstep(range(touch, 0.2, 1));
   const closingLift = smoothstep(range(p, T.toClosing[0], T.toRising[0]));
   const rise = smoothstep(range(p, T.toRising[0], T.toBase[1]));
 
   if (p < T.toClosing[0]) {
-    place(puppet, 'hero-macbook', seat, offA, heroTyping(time, 1 - stop, lift, poseA), 1);
+    place(puppet, 'hero-macbook', seat, offA, heroTyping(time, 1 - stop, lift, poseA, look), 1);
     return 'owned';
   }
   if (p < T.toClosing[1]) {
     const d = range(p, T.toClosing[0], T.toClosing[1]);
     const o = handover(d, heroHead('hero-macbook', seat, hA), heroHead('hero-closing', seat, hB), offA, offB);
-    place(puppet, 'hero-macbook', seat, offA, heroTyping(time, 0, lift, poseA), o.over);
+    place(puppet, 'hero-macbook', seat, offA, heroTyping(time, 0, lift, poseA, look), o.over);
     place(puppetUnder, 'hero-closing', seat, offB, heroClosing(time, closingLift, poseB), o.under);
     return 'owned';
   }

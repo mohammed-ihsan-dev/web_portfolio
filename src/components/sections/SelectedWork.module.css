@@ -107,14 +107,10 @@
 .slot {
   position: absolute;
 }
-.slot[data-i='0'] { left: 2%; top: 22vh; width: 17vw; }
-.slot[data-i='1'] { left: 22%; top: 15vh; width: 12vw; }
-.slot[data-i='2'] { left: 37%; top: 25vh; width: 15vw; }
-.slot[data-i='3'] { left: 55%; top: 13vh; width: 11vw; }
-.slot[data-i='0'] .slotMedia { aspect-ratio: 16 / 10; }
-.slot[data-i='1'] .slotMedia { aspect-ratio: 4 / 5; }
-.slot[data-i='2'] .slotMedia { aspect-ratio: 4 / 3; }
-.slot[data-i='3'] .slotMedia { aspect-ratio: 1; }
+.slotMedia {
+  /* the shape of the project's homepage cover (set inline per slot) */
+  aspect-ratio: var(--aspect, 4 / 3);
+}
 .slotLink {
   display: block;
   pointer-events: auto;

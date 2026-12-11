@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
+import { bus } from '@/lib/scene-bus';
+import { range } from '@/lib/math';
 import * as THREE from 'three';
 import { solved } from '../../director/director';
 import { heroLayout } from './heroLayout';
@@ -38,6 +40,23 @@ diffuseColor.rgb *= 0.88 + grain * 0.18 - vein * 0.06;`,
   return mat;
 }
 
+/** Tip of the pointing (index) finger in hand-local space: the furthest point along +X. */
+function fingertip(geo: THREE.BufferGeometry) {
+  const pos = geo.getAttribute('position');
+  let maxX = -Infinity;
+  for (let i = 0; i < pos.count; i++) maxX = Math.max(maxX, pos.getX(i));
+  const tip = new THREE.Vector3();
+  let n = 0;
+  for (let i = 0; i < pos.count; i++) {
+    if (pos.getX(i) < maxX - 0.04) continue;
+    tip.x += pos.getX(i);
+    tip.y += pos.getY(i);
+    tip.z += pos.getZ(i);
+    n++;
+  }
+  return tip.divideScalar(Math.max(1, n));
+}
+
 export function HeroScene() {
   const root = useRef<THREE.Group>(null);
   const lower = useRef<THREE.Mesh>(null);
@@ -45,14 +64,18 @@ export function HeroScene() {
   const laptop = useRef<THREE.Group>(null);
   const lid = useRef<THREE.Group>(null);
 
-  const { lowerGeo, upperGeo, stone } = useMemo(
-    () => ({
+  const { lowerGeo, upperGeo, stone, tip } = useMemo(() => {
+    const upperGeo = buildHandGeometry(POINTING);
+    return {
       lowerGeo: buildHandGeometry(RELAXED_OPEN),
-      upperGeo: buildHandGeometry(POINTING),
+      upperGeo,
       stone: createStoneMaterial(),
-    }),
-    [],
-  );
+      tip: fingertip(upperGeo),
+    };
+  }, []);
+  const camera = useThree((s) => s.camera);
+  const vTip = useMemo(() => new THREE.Vector3(), []);
+  const last = useRef({ x: -1, y: -1, vis: '' });
   useEffect(
     () => () => {
       lowerGeo.dispose();
@@ -78,6 +101,35 @@ export function HeroScene() {
     // The reaching hand breathes slowly; the lower one stays still so the character stays planted.
     upper.current!.position.y += Math.sin(t * 0.45) * 0.03;
     upper.current!.rotation.z = U.rotation[2] + Math.sin(t * 0.35) * 0.012;
+    // First touch: while held the finger leans in toward him (eased), then settles back.
+    const tr = bus.trust;
+    const lean = tr.state === 'completed' ? 0 : Math.sin((Math.min(1, tr.hold) * Math.PI) / 2) * (1 - tr.done);
+    upper.current!.position.x -= lean * 0.07;
+    upper.current!.position.y -= lean * 0.05;
+    upper.current!.rotation.z += lean * 0.025;
+
+    // Pin the HTML indicator to the fingertip (world → screen), every rendered frame.
+    const el = tr.el;
+    if (el) {
+      upper.current!.updateMatrixWorld();
+      vTip.copy(tip).applyMatrix4(upper.current!.matrixWorld).project(camera);
+      const x = Math.round(((vTip.x + 1) / 2) * state.size.width * 10) / 10;
+      const y = Math.round(((1 - vTip.y) / 2) * state.size.height * 10) / 10;
+      // only in the opening frame of the hero: scrolling on hands the stage to the scroll story
+      const vis = h.p < 0.03 && vTip.z < 1 ? 'shown' : 'hidden';
+      const L = last.current;
+      if (x !== L.x || y !== L.y) {
+        el.style.setProperty('--tip-x', `${x}px`);
+        el.style.setProperty('--tip-y', `${y}px`);
+        L.x = x;
+        L.y = y;
+      }
+      el.style.setProperty('--trust-fade', String(1 - range(h.p, 0.004, 0.03)));
+      if (vis !== L.vis) {
+        el.dataset.tip = vis;
+        L.vis = vis;
+      }
+    }
 
     // On his lap while he types; once closed it is set down on the palm beside him.
     const lap = laptop.current!;

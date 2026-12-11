@@ -44,6 +44,17 @@ export const hero = {
     'Creative Web Developer and Full Stack MERN Developer in Kerala, India — building interactive websites and scalable web applications where creative design meets efficient engineering.',
   annotation: ['That’s me,', 'shipping something.'],
   scrollCue: 'Scroll',
+  /** First touch: press and hold the sculptural fingertip (desktop 3D only). */
+  trust: {
+    prompt: 'Great things begin with a little trust.',
+    action: 'Press & hold',
+    duration: '3 seconds.',
+    lines: ['You bring the trust.', 'I bring the craft.'],
+    sub: 'Now, let me show you what I can build.',
+    cue: 'Scroll to explore',
+    /** Screen-reader label for the hold control. */
+    label: 'Press and hold for three seconds',
+  },
 };
 
 export const intro = {
@@ -77,7 +88,7 @@ export const selectedWork = {
   kicker: '(03) Selected work',
   top: 'Selected',
   bottom: 'Work',
-  note: 'Live client projects — corporate, hospitality and e-learning.',
+  note: 'Live client projects: hospitality, dining, service, corporate and e-learning.',
   cta: 'All work',
 };
 

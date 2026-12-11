@@ -24,11 +24,11 @@ export function WorkIndex({ projects }: { projects: Project[] }) {
             <span className={`mono ${styles.year}`}>{p.year ?? p.type}</span>
             <span className={styles.thumb}>
               <Image
-                src={p.cover.src}
+                src={p.thumb.src}
                 alt=""
-                width={p.cover.width}
-                height={p.cover.height}
-                sizes="(min-width: 1024px) 18vw, 40vw"
+                width={p.thumb.width}
+                height={p.thumb.height}
+                sizes="(min-width: 1024px) 18vw, 92vw"
                 data-flip-source={p.slug}
               />
               <span className={styles.arrow}>

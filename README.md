@@ -24,7 +24,9 @@ npm run dev          # http://localhost:3000
 | `npm run assets:character` | Prepares the character poses (cut-out, scale, WebP, rig, part map, torso underlay) from `assets-src/character/poses.json`. Also `-- --grid <pose>`, `-- --parts`, `-- --frames <dir\|video> --name <seq> [--atlas]` |
 | `npm run assets:cutout` | Regenerates the static mobile / no-WebGL character image (with soft shadow) |
 | `npm run assets:placeholders` | Regenerates the abstract Off-the-screen / experiment artwork and the OG card |
-| `npm run assets:projects` | Re-captures and optimises the screenshots of the three live project sites |
+| `npm run assets:previews` | Builds the project preview images (WebP, native size) from `assets-src/projects/previews/` |
+| `npm run assets:projects` | Captures reference screenshots of the live sites (raw, `assets-src/projects/<slug>/`) |
+| `npm run assets:live-frames` | Captures the 16:10, 4:3 and 4:5 frames of the live CAFE360, SHOTS LAUNDRY and YEET RESTO CAFÉ sites at exact pixel sizes (raw in `assets-src/projects/<slug>/raw/`, WebP in `public/images/projects/<slug>/`) |
 | `npm run assets:basis` | Copies the KTX2 (Basis) transcoder to `public/basis/` (only needed for KTX2 textures) |
 
 First-time Playwright users: `npx playwright install chromium firefox webkit`.
@@ -83,6 +85,9 @@ Sections never create stacking contexts, so DOM text can sit both behind and in 
 
 ### Hero → "Creative Developer." (proof of concept)
 One scrubbed timeline drives `bus.hero.progress`. The DOM half (headline exit, title reveal) and the 3D half are pure functions of that value, so reverse scrolling replays exactly. He starts as the dedicated seated render on the index finger, typing on the MacBook in the render (no 3D laptop while it shows); he stops, closes the MacBook (closing render) and rises with it in one hand (rising render); the base pose then finishes standing while the 3D MacBook takes over exactly in his hand and is set on the palm. Render-to-render hand-overs are scroll-driven dissolves with the faces meeting; then stand, crouch, leap and land, the sky dissolve, hands drifting out and the camera dolly. Choreography: `src/three/director/choreography2d.ts` + `puppetDirector.ts`.
+
+### First touch (hero)
+A ring pinned to the sculptural fingertip (projected from 3D each frame, so it follows resizing and the hand's drift) invites a 3-second press and hold. Progress is real elapsed time; releasing, cancelling, blurring the window or scrolling away eases it back. Completing it makes him stop typing and look up toward the finger, the finger leans in, and the headline gives way to "You bring the trust. I bring the craft." with "Scroll to explore". It is optional (scrolling works at any time, from any state), keyboard-operable (focus the ring, hold Space or Enter), desktop 3D only, and remembered for the session. State: `bus.trust` (`src/components/hero/TrustTouch.tsx`); the scroll story owns the character as soon as he starts closing the MacBook.
 
 ### Workspace, Selected Work, finale
 - **Selected Work:** he leaps onto WORK and opens both arms; one project panel per featured project (WebGL planes textured with the covers) fly out and land on real links (`data-panel-slot`). Then he launches up out of frame and flies across each project row in turn — left-to-right, right-to-left, alternating for any number of rows (`[data-flight-row]`) — while each project image opens behind him. One pure path function (`src/motion/flightPath.ts`) drives both the character and the image reveal. The last pass dives out toward the Workspace.
@@ -189,7 +194,7 @@ src/
     animation/         AnimationController (crossfade + scrub on AnimationMixer)
     camera/ lighting/ assets/
   config/ data/ lib/ styles/ types/
-public/images/         character cut-out, project screenshots, abstract off-screen/experiment art
+public/images/         character cut-out, project previews, abstract off-screen/experiment art
 scripts/               cutout-character.mjs, generate-placeholders.mjs
 tests/e2e/             Playwright specs
 assets-src/            original character reference render
@@ -200,7 +205,7 @@ See `PROJECT_PLAN.md` §10. In short:
 - No 3D model or skeleton: the character is a 2.5D image rig (your base render on 16 2D bones) plus six dedicated renders as layered 2D puppets. Hand-overs between them are short face-matched dissolves (see `ZERO_BUDGET_PLAN.md` §8). Pushing, arms crossed and writing still need pose images and are not implemented.
 - The sunset → northern-lights sky is not implemented yet.
 - The sculptural hands, MacBook, desk and chair are procedural models (no third-party assets).
-- Content is real and lives in `src/data/site.ts` and `src/data/projects.ts`; project images are screenshots of the live sites (`npm run assets:projects`). Off-the-screen images are abstract artwork, and `/playground` still holds mock experiments, so it is hidden from the navigation, sitemap and search.
+- Content is real and lives in `src/data/site.ts` and `src/data/projects.ts`; project images are supplied design previews of the live sites (`npm run assets:previews`). Off-the-screen images are abstract artwork, and `/playground` still holds mock experiments, so it is hidden from the navigation, sitemap and search.
 - The reference screenshot mentioned in the brief was never received, so the layout follows the brief and the live reference site.
 - Mobile is a foundation only; its final design is a later phase.
 - Nothing is deployed.

@@ -63,7 +63,7 @@ export function MobileHome() {
             <li key={p.slug}>
               <TransitionLink href={`/work/${p.slug}`} className={styles.project} transitionLabel={p.title}>
                 <div className={styles.thumb}>
-                  <Image src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} sizes="92vw" />
+                  <Image src={p.mobileCover.src} alt={p.mobileCover.alt} width={p.mobileCover.width} height={p.mobileCover.height} sizes="92vw" />
                 </div>
                 <div className={styles.projectMeta}>
                   <span className="mono muted">({String(i + 1).padStart(2, '0')})</span>

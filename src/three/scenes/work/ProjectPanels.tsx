@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { featuredProjects } from '@/data/projects';
 import { solved } from '../../director/director';
 
-const sources = featuredProjects.slice(0, 4).map((p) => ({
+/** One panel per project on the homepage, whatever the count. */
+const sources = featuredProjects.map((p) => ({
   url: `/_next/image?url=${encodeURIComponent(p.cover.src)}&w=640&q=75`,
   aspect: p.cover.width / p.cover.height,
 }));

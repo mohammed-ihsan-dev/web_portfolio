@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps<'/work/[slug]'>): P
       title: project.title,
       description: project.summary,
       url: `/work/${project.slug}`,
-      images: [{ url: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt }],
+      images: [{ url: project.thumb.src, width: project.thumb.width, height: project.thumb.height, alt: project.thumb.alt }],
     },
   };
 }
@@ -73,7 +73,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
           genre: project.category,
           ...(project.year ? { dateCreated: project.year } : {}),
           url: `${SITE_URL}/work/${project.slug}`,
-          image: `${SITE_URL}${project.cover.src}`,
+          image: `${SITE_URL}${project.thumb.src}`,
           creator: { '@type': 'Person', name: person.name, url: SITE_URL },
         }}
       />
@@ -118,10 +118,10 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
 
       <figure className={styles.hero}>
         <Image
-          src={project.cover.src}
-          alt={project.cover.alt}
-          width={project.cover.width}
-          height={project.cover.height}
+          src={project.thumb.src}
+          alt={project.thumb.alt}
+          width={project.thumb.width}
+          height={project.thumb.height}
           sizes="100vw"
           loading="eager"
           fetchPriority="high"
@@ -134,6 +134,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         <p className={`lead ${styles.summary}`} data-reveal="lines">
           {project.summary}
         </p>
+        {project.lineage && <p className={`small ${styles.lineage}`}>{project.lineage}</p>}
         <div className={styles.text}>
           {project.description.map((para) => (
             <p key={para} className="small" data-reveal="lines">
@@ -159,7 +160,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
         {project.gallery.map((img, i) => (
           <figure key={img.src} className={styles.shot} data-i={i}>
             <div className={styles.shotMedia} data-reveal="image">
-              <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes="(min-width: 1024px) 50vw, 100vw" />
+              <Image src={img.src} alt={img.alt} width={img.width} height={img.height} sizes={i === 0 ? '(min-width: 1024px) 56vw, 92vw' : '(min-width: 1024px) 32vw, 92vw'} />
             </div>
           </figure>
         ))}
@@ -171,7 +172,7 @@ async function ProjectContent({ params }: { params: Promise<{ slug: string }> })
           {next.title} <ArrowIcon />
         </span>
         <span className={styles.nextThumb}>
-          <Image src={next.cover.src} alt="" width={next.cover.width} height={next.cover.height} sizes="30vw" data-flip-source={next.slug} />
+          <Image src={next.thumb.src} alt="" width={next.thumb.width} height={next.thumb.height} sizes="(min-width: 1024px) 24vw, 92vw" data-flip-source={next.slug} />
         </span>
       </TransitionLink>
       <SiteFooter />

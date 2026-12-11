@@ -103,7 +103,8 @@ export const solved = {
   /** Selected Work project panels flying from his hands to their links. */
   panels: {
     show: false,
-    items: Array.from({ length: 4 }, () => ({ pos: new THREE.Vector3(), w: 1, h: 1, rotY: 0, rotZ: 0, opacity: 0 })),
+    /** One per project slot (grows to fit the collection; see solvePanels). */
+    items: [] as { pos: THREE.Vector3; w: number; h: number; rotY: number; rotZ: number; opacity: number }[],
   },
   /** Finale: MacBook opens, camera flies into the screen. `active` = it owns the camera. */
   finale: { active: false, q: 0 },
@@ -196,6 +197,7 @@ function solvePanels(vw: number, vh: number) {
   const slots = bus.panelSlots;
   const work = bus.stations.find((s) => s.id === 'work');
   if (!work || !slots.length) return;
+  while (P.items.length < slots.length) P.items.push({ pos: new THREE.Vector3(), w: 1, h: 1, rotY: 0, rotZ: 0, opacity: 0 });
   const head = work.section.getBoundingClientRect();
   if (head.bottom < 0 || head.top > vh) return;
   // Starts once he has landed (header top at 34 % of the viewport) and runs for 40 % of a screen.

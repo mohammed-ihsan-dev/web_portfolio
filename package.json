@@ -14,7 +14,9 @@
     "assets:basis": "mkdir -p public/basis && cp node_modules/three/examples/jsm/libs/basis/basis_transcoder.* public/basis/",
     "assets:character": "node scripts/prepare-character.mjs",
     "assets:puppets": "node scripts/prepare-puppets.mjs",
-    "assets:projects": "node scripts/capture-projects.mjs"
+    "assets:projects": "node scripts/capture-projects.mjs",
+    "assets:previews": "node scripts/prepare-project-previews.mjs",
+    "assets:live-frames": "node scripts/capture-live-frames.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

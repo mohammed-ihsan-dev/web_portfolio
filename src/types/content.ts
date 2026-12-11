@@ -32,6 +32,8 @@ export interface Project {
   year?: string;
   /** e.g. 'Live client project'. */
   type: string;
+  /** Relationship to another version of the same business (e.g. a rebrand), stated plainly. */
+  lineage?: string;
   client: string;
   location?: string;
   summary: string;
@@ -39,7 +41,12 @@ export interface Project {
   highlights?: string[];
   /** Empty when not confirmed. */
   stack: string[];
+  /** Homepage Selected Work image (its shape matches the row's layout). */
   cover: ImageAsset;
+  /** 16:10 image for 16:10 / 16:9 frames (detail hero, /work list, "Next project"). */
+  thumb: ImageAsset;
+  /** 4:3 image for the mobile homepage card. */
+  mobileCover: ImageAsset;
   gallery: ImageAsset[];
   /** Layout hint for the asymmetric home grid. */
   layout: 'wide' | 'tall' | 'medium' | 'small';

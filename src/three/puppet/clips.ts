@@ -62,7 +62,11 @@ export function fkPoint(p: PuppetAsset, pose: PuppetPose, bone: string, src: [nu
  * @param typing 1 = typing, 0 = hands resting
  * @param lift   0 → 1 "stops working": hands come off the keys, head and chest rise a little
  */
-export function heroTyping(time: number, typing: number, lift: number, out: PuppetPose) {
+/**
+ * @param look 0 → 1 first-touch response only (bus.trust.done): head comes up and
+ *             leans toward the pointing finger, the hand lifts clear of the keys.
+ */
+export function heroTyping(time: number, typing: number, lift: number, out: PuppetPose, look = 0) {
   const breath = Math.sin(time * Math.PI * 2 * 0.24);
   // irregular key rhythm: three incommensurate frequencies, clipped so it reads as taps
   const tap = Math.max(0, Math.sin(time * 11.3) * 0.6 + Math.sin(time * 17.9 + 1.3) * 0.4 + Math.sin(time * 6.1 + 0.4) * 0.3);
@@ -71,14 +75,15 @@ export function heroTyping(time: number, typing: number, lift: number, out: Pupp
   out.chest = { r: Math.sin(time * 0.43 + 0.8) * 0.003 + Math.sin(time * 1.7) * 0.0025 * typing, sy: 1 + breath * 0.006, sx: 1 + breath * 0.003 };
   out.head = {
     // the eyes stay on the screen: small nods and drift toward it, never a turn to the viewer
-    r: Math.sin(time * 0.52) * 0.01 + Math.sin(time * 1.31 + 0.5) * 0.004 * typing - lift * 0.035,
-    y: (Math.sin(time * 1.1) * 0.0012 + lift * 0.006) * 1,
-    x: -lift * 0.004,
+    r: Math.sin(time * 0.52) * 0.01 + Math.sin(time * 1.31 + 0.5) * 0.004 * typing - lift * 0.035 - look * 0.03,
+    y: (Math.sin(time * 1.1) * 0.0012 + lift * 0.006) * 1 + look * 0.012,
+    x: -lift * 0.004 + look * 0.006,
   };
+  out.chest = { ...out.chest, r: (out.chest.r ?? 0) - look * 0.012, sy: (out.chest.sy ?? 1) + look * 0.008 };
   out.hand = {
-    y: tap * 0.0045 * typing + lift * 0.02,
-    x: Math.sin(time * 2.3) * 0.002 * typing - lift * 0.004,
-    r: Math.sin(time * 9.7 + 0.6) * 0.02 * typing + lift * 0.08,
+    y: tap * 0.0045 * typing + lift * 0.02 + look * 0.022,
+    x: Math.sin(time * 2.3) * 0.002 * typing - lift * 0.004 - look * 0.006,
+    r: Math.sin(time * 9.7 + 0.6) * 0.02 * typing + lift * 0.08 + look * 0.1,
   };
   return out;
 }
